@@ -29,17 +29,14 @@ function show(){
  document.getElementById('awl').innerHTML=L.slice().reverse().map(function(x){return '<div>'+day(x[0])+' '+hm(x[0])+' 부터 '+len(x[1])+'</div>'}).join('')||'<div>기록 없음</div>';
 }
 var WHO=/iPhone|iPad/.test(navigator.userAgent)?'아이폰':/Android/.test(navigator.userAgent)?'갤럭시':'컴퓨터';
-function send(m){try{navigator.sendBeacon('https://ntfy.sh/gongbu-633bde5a96f89190',WHO+' '+m+' ('+hm(Date.now())+')')}catch(e){}}
+function send(m){try{navigator.sendBeacon('/alert',WHO+' '+m+' ('+hm(Date.now())+')')}catch(e){}}
 function leave(){if(!S){S=Date.now();save();send('공부 화면에서 나감')}}
 function back(){if(S){var d=Date.now()-S;if(d>=10000)L.push([S,d]);send(d>7200000?'공부 화면 다시 엶':'돌아옴, '+len(d)+' 만에');S=0;save();show()}}
 document.addEventListener('visibilitychange',function(){document.hidden?leave():back()});
 window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
 document.getElementById('awb').onclick=function(){var l=document.getElementById('awl');l.style.display=l.style.display==='block'?'none':'block'};
-var csp='';document.addEventListener('securitypolicyviolation',function(e){csp=e.effectiveDirective});
-document.getElementById('awt').onclick=function(){var b=this,U='https://ntfy.sh/gongbu-633bde5a96f89190',A='',C='';csp='';b.textContent='보내는 중';
- try{new Image().src=U+'/publish?message='+encodeURIComponent('시험B')+'&t='+Date.now()}catch(e){}
- try{C=navigator.sendBeacon(U,'시험C')?'C접수':'C거절'}catch(e){C='C오류'}
- fetch(U,{method:'POST',body:'시험A'}).then(function(r){A='A '+r.status},function(e){A='A실패 '+e.message}).then(function(){setTimeout(function(){b.textContent=A+' / '+C+(csp?' / 차단 '+csp:'')},1500)})};
+document.getElementById('awt').onclick=function(){var b=this;b.textContent='보내는 중';
+ fetch('/alert',{method:'POST',body:'알림 시험 ('+hm(Date.now())+')'}).then(function(r){b.textContent=r.ok?'보냄 성공':'실패 '+r.status},function(e){b.textContent='연결 실패'})};
 if(!document.hidden)back();show();
 })();</script>
 
