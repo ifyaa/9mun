@@ -12,7 +12,30 @@ button,select{font:400 .8rem inherit;font-family:inherit;background:var(--bg);co
 .row{border-bottom:1px solid var(--line);padding:10px 0}.sj{font-size:1.35em;text-align:center;padding:8px 0}.hd{color:var(--sub);font-size:.8em}
 .en{line-height:1.55;margin:6px 0 2px}.ko{color:var(--sub);font-size:.9em;line-height:1.55;word-break:keep-all}.hide{visibility:hidden}
 .act{display:flex;gap:4px;margin-top:4px}.act button{width:3.4rem;height:1.9rem}
-</style></head><body>
+</style></head><body><style>#aw{position:sticky;top:0;z-index:99;background:#000;color:#fff;border-bottom:1px solid #777;padding:8px;font-size:15px;text-align:center}#awl{display:none;text-align:left;max-height:45vh;overflow:auto}#aw button{font-size:14px;margin-left:8px}</style>
+<div id="aw"><span id="aws"></span><button id="awb" type="button">이탈 기록</button><div id="awl"></div></div>
+<script>(function(){
+var K='gumun_away',L=[],S=0;
+try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(L.slice(-500)));localStorage.setItem(K+'_s',String(S))}catch(e){}}
+try{S=+localStorage.getItem(K+'_s')||0}catch(e){}
+function p(n){return (n<10?'0':'')+n}
+function day(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()}
+function hm(t){var d=new Date(t);return p(d.getHours())+':'+p(d.getMinutes())}
+function len(ms){var s=Math.round(ms/1000);return s<60?s+'초':Math.floor(s/60)+'분 '+(s%60)+'초'}
+function show(){
+ var t=day(Date.now()),T=L.filter(function(x){return day(x[0])===t}),sum=T.reduce(function(a,x){return a+x[1]},0);
+ document.getElementById('aws').textContent='오늘 화면 이탈 '+T.length+'번 · '+len(sum);
+ document.getElementById('awl').innerHTML=L.slice().reverse().map(function(x){return '<div>'+day(x[0])+' '+hm(x[0])+' 부터 '+len(x[1])+'</div>'}).join('')||'<div>기록 없음</div>';
+}
+function leave(){if(!S){S=Date.now();save()}}
+function back(){if(S){var d=Date.now()-S;if(d>=10000)L.push([S,d]);S=0;save();show()}}
+document.addEventListener('visibilitychange',function(){document.hidden?leave():back()});
+window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
+document.getElementById('awb').onclick=function(){var l=document.getElementById('awl');l.style.display=l.style.display==='block'?'none':'block'};
+if(!document.hidden)back();show();
+})();</script>
+
 <div class="bar"><select id="ch" aria-label="장"></select><button id="kob">해석 숨기기</button><button id="zp">100%</button><button id="zu">가+</button></div>
 <div class="bar"><button id="all">▶ 연속 듣기</button><select id="rep"><option value="1">1번씩</option><option value="2">2번씩</option><option value="3">3번씩</option></select><button id="kn">외운 문장 (0)</button></div>
 <div id="main"></div>
