@@ -28,8 +28,10 @@ function show(){
  document.getElementById('aws').textContent='오늘 화면 이탈 '+T.length+'번 · '+len(sum);
  document.getElementById('awl').innerHTML=L.slice().reverse().map(function(x){return '<div>'+day(x[0])+' '+hm(x[0])+' 부터 '+len(x[1])+'</div>'}).join('')||'<div>기록 없음</div>';
 }
-function leave(){if(!S){S=Date.now();save()}}
-function back(){if(S){var d=Date.now()-S;if(d>=10000)L.push([S,d]);S=0;save();show()}}
+var WHO=/iPhone|iPad/.test(navigator.userAgent)?'아이폰':/Android/.test(navigator.userAgent)?'갤럭시':'컴퓨터';
+function send(m){try{navigator.sendBeacon('https://ntfy.sh/gongbu-633bde5a96f89190',WHO+' '+m+' ('+hm(Date.now())+')')}catch(e){}}
+function leave(){if(!S){S=Date.now();save();send('공부 화면에서 나감')}}
+function back(){if(S){var d=Date.now()-S;if(d>=10000)L.push([S,d]);send(d>7200000?'공부 화면 다시 엶':'돌아옴, '+len(d)+' 만에');S=0;save();show()}}
 document.addEventListener('visibilitychange',function(){document.hidden?leave():back()});
 window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
 document.getElementById('awb').onclick=function(){var l=document.getElementById('awl');l.style.display=l.style.display==='block'?'none':'block'};
