@@ -35,7 +35,11 @@ function back(){if(S){var d=Date.now()-S;if(d>=10000)L.push([S,d]);send(d>720000
 document.addEventListener('visibilitychange',function(){document.hidden?leave():back()});
 window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
 document.getElementById('awb').onclick=function(){var l=document.getElementById('awl');l.style.display=l.style.display==='block'?'none':'block'};
-document.getElementById('awt').onclick=function(){var b=this;b.textContent='보내는 중';fetch('https://ntfy.sh/gongbu-633bde5a96f89190',{method:'POST',body:'알림 시험 ('+hm(Date.now())+')'}).then(function(r){b.textContent=r.ok?'보냄 성공':'실패 '+r.status},function(){b.textContent='연결 실패'})};
+var csp='';document.addEventListener('securitypolicyviolation',function(e){csp=e.effectiveDirective});
+document.getElementById('awt').onclick=function(){var b=this,U='https://ntfy.sh/gongbu-633bde5a96f89190',A='',C='';csp='';b.textContent='보내는 중';
+ try{new Image().src=U+'/publish?message='+encodeURIComponent('시험B')+'&t='+Date.now()}catch(e){}
+ try{C=navigator.sendBeacon(U,'시험C')?'C접수':'C거절'}catch(e){C='C오류'}
+ fetch(U,{method:'POST',body:'시험A'}).then(function(r){A='A '+r.status},function(e){A='A실패 '+e.message}).then(function(){setTimeout(function(){b.textContent=A+' / '+C+(csp?' / 차단 '+csp:'')},1500)})};
 if(!document.hidden)back();show();
 })();</script>
 
