@@ -13,7 +13,7 @@ button,select{font:400 .8rem inherit;font-family:inherit;background:var(--bg);co
 .en{line-height:1.55;margin:6px 0 2px}.ko{color:var(--sub);font-size:.9em;line-height:1.55;word-break:keep-all}.hide{visibility:hidden}
 .act{display:flex;gap:4px;margin-top:4px}.act button{width:3.4rem;height:1.9rem}
 </style></head><body><style>#aw{position:sticky;top:0;z-index:99;background:#000;color:#fff;border-bottom:1px solid #777;padding:8px;font-size:15px;text-align:center}#awl{display:none;text-align:left;max-height:45vh;overflow:auto}#aw button{font-size:14px;margin-left:8px}</style>
-<div id="aw"><span id="aws"></span><button id="awb" type="button">이탈 기록</button><div id="awl"></div></div>
+<div id="aw"><span id="aws"></span><button id="awb" type="button">이탈 기록</button><button id="awt" type="button">알림 시험</button><div id="awl"></div></div>
 <script>(function(){
 var K='gumun_away',L=[],S=0;
 try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
@@ -35,6 +35,7 @@ function back(){if(S){var d=Date.now()-S;if(d>=10000)L.push([S,d]);send(d>720000
 document.addEventListener('visibilitychange',function(){document.hidden?leave():back()});
 window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);
 document.getElementById('awb').onclick=function(){var l=document.getElementById('awl');l.style.display=l.style.display==='block'?'none':'block'};
+document.getElementById('awt').onclick=function(){var b=this;b.textContent='보내는 중';fetch('https://ntfy.sh/gongbu-633bde5a96f89190',{method:'POST',body:'알림 시험 ('+hm(Date.now())+')'}).then(function(r){b.textContent=r.ok?'보냄 성공':'실패 '+r.status},function(){b.textContent='연결 실패'})};
 if(!document.hidden)back();show();
 })();</script>
 
